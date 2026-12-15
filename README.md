@@ -1,194 +1,153 @@
-# Quantitative homogenization of a diffusion in a small isotropic drift, formalized in Lean 4
+# Quantitative homogenization of a diffusion in a small isotropic drift, in Lean
 
-[![Build](https://github.com/scottnarmstrong/drift-lean/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/scottnarmstrong/drift-lean/actions/workflows/build.yml)
+[![Build and verify](https://github.com/scottnarmstrong/drift-lean/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/scottnarmstrong/drift-lean/actions/workflows/build.yml)
 [![Comparators](https://github.com/scottnarmstrong/drift-lean/actions/workflows/comparators.yml/badge.svg?branch=main)](https://github.com/scottnarmstrong/drift-lean/actions/workflows/comparators.yml)
 
-A complete, machine-checked proof of the theorems of
+**Scott Armstrong, Ahmed Bou-Rabee, Benjamin Fehrman, Tuomo Kuusi and Amélie Loher**
 
-> S. Armstrong, A. Bou-Rabee, B. Fehrman, T. Kuusi and A. Loher, *Quantitative homogenization of a
-> diffusion in a small isotropic drift in dimensions larger than two*, 2026
-> ([doc/paper.pdf](doc/paper.pdf)).
+A complete Lean 4 and Mathlib formalization of
 
-The paper studies the equation
+> S. Armstrong, A. Bou-Rabee, B. Fehrman, T. Kuusi and A. Loher, *Quantitative homogenization of a diffusion in a
+> small isotropic drift in dimensions larger than two*, 2026 ([PDF](doc/paper.pdf)).
 
-```math
--\nabla\cdot\mathbf a\nabla u+\mathbf b\cdot\nabla u=f
-```
+A particle in $\mathbb R^d$, $d\ge3$, diffuses in a random environment which does not change in time. Its generator is
 
-in $\mathbb R^d$, $d\ge3$, where $\mathbf a$ is a stationary random coefficient field close to a multiple
-of the identity and $\mathbf b$ is a small stationary random drift, isotropic in law, which may have
-long-range dependence. The drift need be neither divergence free nor a gradient, so the invariant
-measure of the diffusion is not known in advance.
+$$\nabla\cdot\mathbf a\nabla-\mathbf b\cdot\nabla,$$
 
-- **Theorem A** is quantitative homogenization of the Dirichlet problem. Above a random minimal scale
-  with explicit tails, the solution in a cube of side $3^m$ is close to the solution for a constant
-  multiple of the Laplacian, with a relative error $C3^{-\gamma m}$.
-- **Theorem B** describes the operator at each large scale. Multiplied by a density, it is in
-  divergence form up to a small remaining drift. The densities converge to an invariant density, a
-  positive solution of the adjoint equation.
+where $\mathbf a$ is a stationary random coefficient field close to a multiple of the identity, and $\mathbf b$ is a
+small stationary random drift, isotropic in law, which may have long-range dependence. The drift need be neither
+divergence free nor a gradient, so the invariant measure of the diffusion is not known in advance, and in rare regions
+the drift traps the particle. The paper proves that at large scales the particle still behaves like a Brownian motion,
+and gives a rate. This repository proves its theorems in Lean:
 
-The library contains no `sorry` and uses no axioms beyond Lean's standard three (`propext`,
-`Classical.choice`, `Quot.sound`).
+- **Theorem A** (`quantitative_dirichlet_homogenization`). Above a random minimal scale, the solution of
+  $-\nabla\cdot\mathbf a\nabla u+\mathbf b\cdot\nabla u=f$ in a cube of side $3^m$ is close to the solution of
+  $-\bar{\mathbf a}\Delta\bar u=f$ with the same boundary data, where $\bar{\mathbf a}$ is a positive constant. The
+  relative error is at most $C3^{-\gamma m}$. The probability that the minimal scale exceeds $R$ is at most
+  $C\exp(-c(\log R)^2)$ if $f=0$, and at most $CR^{-10^4d}$ in general.
+- **Theorem B** (`operator_at_large_scales`). At each large scale the equation, multiplied by a suitable positive
+  density, is in divergence form up to a small remaining drift. These densities converge to an invariant density, a
+  positive solution of the adjoint equation $\nabla\cdot(\mathbf a^t\nabla\rho+\rho\mathbf b)=0$.
 
-## The main results
+The theorems assume only the hypotheses (A1)–(A4) of the paper. Every result which the proof takes from the literature
+is proved, here or in the libraries on which this one builds. The library contains no `sorry` and uses only Lean's
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`). It has about 460,000 lines of code in 3,600 files.
 
-| Paper | Lean declaration | File |
-|---|---|---|
-| Theorem A | `IsotropicDrift.quantitative_dirichlet_homogenization` | [TheoremA.lean](IsotropicDrift/Frozen/TheoremA.lean) |
-| Remarks after Theorem A: the exponent (1.9), sources in $H^1$ | `IsotropicDrift.quantitative_dirichlet_homogenization_explicit` | [TheoremAExplicit.lean](IsotropicDrift/Frozen/TheoremAExplicit.lean) |
-| Theorem B | `IsotropicDrift.operator_at_large_scales` | [TheoremB.lean](IsotropicDrift/Frozen/TheoremB.lean) |
+## Main results
 
-Three more theorems justify the objects in these statements:
-[`exists_driftLimit`](IsotropicDrift/Frozen/ExistsDriftLimit.lean) (the series which defines
-$\mathbf b$ converges),
-[`existsUnique_isCoarseGrainedMatrix`](IsotropicDrift/Frozen/ExistsUniqueCoarseGrainedMatrix.lean) and
-[`coarseGrainedMatrix_spec`](IsotropicDrift/Frozen/CoarseGrainedMatrixSpec.lean) (the coarse-grained
-matrix is well defined).
+| Result | Lean theorem |
+|---|---|
+| Theorem A: homogenization of the Dirichlet problem | [`quantitative_dirichlet_homogenization`](IsotropicDrift/Frozen/TheoremA.lean) |
+| Theorem A with the explicit exponent (1.9), and for sources in $H^1$ | [`quantitative_dirichlet_homogenization_explicit`](IsotropicDrift/Frozen/TheoremAExplicit.lean) |
+| Theorem B: the operator at large scales and the invariant density | [`operator_at_large_scales`](IsotropicDrift/Frozen/TheoremB.lean) |
+| Theorem 3.2: the induction on scales | [`induction`](IsotropicDrift/Proofs/Final/Induction.lean) |
+| Theorem 4.1: contraction for the coefficient field | [`contraction`](IsotropicDrift/Proofs/Contraction/Contraction.lean) |
+| Theorem 4.7: Harnack inequality in perforated domains | [`harnack`](IsotropicDrift/Proofs/CloseExtension/Harnack.lean) |
+| Theorem 4.10: Dirichlet comparison at a finite stage | [`dirichlet_comparison`](IsotropicDrift/Proofs/Dirichlet/Main.lean) |
+| Theorem 8.11: gradient estimates off the holes | [`t_gradient`](IsotropicDrift/Proofs/CloseHarmonic/Gradient.lean) |
+| Theorem 11.4: signed means of a forced solution | [`t_constitutive`](IsotropicDrift/Proofs/Constitutive/Theorem.lean) |
 
-The other theorems of the paper (3.2, 4.1, 4.7, 4.10, 8.11 and 11.4) and every proposition of Part I
-are also formal statements. The [correspondence table](doc/correspondence.md) lists them, together with
-the statements of Part II which have a formal counterpart.
+The documentation has three parts:
 
-### Theorem A in Lean
+- **[The main theorems in Lean](doc/statements.md)**: the formal statements of Theorems A and B, with an explanation
+  in words.
+- **[Correspondence with the paper](doc/correspondence.md)**: the Lean counterpart of each theorem and proposition of
+  Part I, and of the statements of Part II which have one.
+- **[Differences from the paper](doc/deviations.md)**: each place where a formal statement departs from the printed
+  one.
 
-```lean
-theorem quantitative_dirichlet_homogenization (d : ℕ) (hd : 3 ≤ d) (α : ℝ) (hα : 1 < α)
-    (hαd : α ≤ d / 2) :
-    ∃ η₀ c C₀ : ℝ, 0 < η₀ ∧ η₀ ≤ 1 ∧ 0 < c ∧
-    ∃ γ C : ℝ → ℝ → ℝ,
-      (∀ p s : ℝ, (d : ℝ) < p → 0 < s → s ≤ 1 → 0 < γ p s) ∧
-    ∀ lam Lam η : ℝ, 0 < lam → lam ≤ Lam → 0 < η → η ≤ η₀ → Lam ≤ (1 + η) * lam →
-    ∀ (Ω : Type u) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-      (a : Ω → PDE.Vec d → PDE.Mat d) (bs : ℕ → Ω → PDE.Vec d → PDE.Vec d)
-      (b : Ω → PDE.Vec d → PDE.Vec d),
-      IsRandomEnvironment a bs → Stationarity P a bs → Ellipticity P lam Lam a →
-      ScaleDecomposition P lam η α a bs → SignedPermutationSymmetry P a bs →
-      IsDriftLimit P bs b →
-    ∃ ahom : ℝ, lam / 4 ≤ ahom ∧ ahom ≤ 4 * Lam ∧
-    ∃ Xbd X : Ω → ℝ, Measurable Xbd ∧ Measurable X ∧ (∀ ω, 1 ≤ Xbd ω ∧ Xbd ω ≤ X ω) ∧
-      (∀ R : ℝ, 1 ≤ R →
-        P {ω | R < Xbd ω} ≤ ENNReal.ofReal (C₀ * Real.exp (-c * Real.log R ^ 2)) ∧
-        P {ω | R < X ω} ≤ ENNReal.ofReal (C₀ * R ^ (-((10 : ℝ) ^ 4 * d)))) ∧
-      ∀ p s : ℝ, (d : ℝ) < p → 0 < s → s ≤ 1 →
-      ∀ᵐ ω ∂P, ∀ m : ℕ, 1 ≤ m →
-      ∀ (g : PDE.W1pFunction (triadicCube d m) (ENNReal.ofReal p)) (f : PDE.Vec d → ℝ),
-        holderSeminorm (closure (triadicCube d m)) s f < ⊤ →
-        UniquelySolvable (fun u => HasBoundaryValues u g ∧
-          IsWeakSolution (triadicCube d m) (a ω) (b ω) f u) ∧
-        UniquelySolvable (fun u => HasBoundaryValues u g ∧
-          IsWeakSolution (triadicCube d m) (fun _ => ahom • (1 : PDE.Mat d)) 0 f u) ∧
-        ∀ u uhom : PDE.H1Function (triadicCube d m),
-          HasBoundaryValues u g → IsWeakSolution (triadicCube d m) (a ω) (b ω) f u →
-          HasBoundaryValues uhom g →
-          IsWeakSolution (triadicCube d m) (fun _ => ahom • (1 : PDE.Mat d)) 0 f uhom →
-          (Xbd ω ≤ 3 ^ m → (∀ x ∈ closure (triadicCube d m), f x = 0) →
-            ENNReal.ofReal ((3 : ℝ) ^ m)⁻¹ *
-                avgLpNorm 2 (triadicCube d m) (fun x => u.toFun x - uhom.toFun x) ≤
-              ENNReal.ofReal (C p s * (3 : ℝ) ^ (-(γ p s * m))) *
-                avgLpNorm (ENNReal.ofReal p) (triadicCube d m)
-                  (fun x => PDE.vecEuclideanNorm (g.grad x))) ∧
-          (X ω ≤ 3 ^ m →
-            ENNReal.ofReal ((3 : ℝ) ^ m)⁻¹ *
-                avgLpNorm 2 (triadicCube d m) (fun x => u.toFun x - uhom.toFun x) ≤
-              ENNReal.ofReal (C p s * (3 : ℝ) ^ (-(γ p s * m))) *
-                (avgLpNorm (ENNReal.ofReal p) (triadicCube d m)
-                    (fun x => PDE.vecEuclideanNorm (g.grad x)) +
-                  ENNReal.ofReal (lam⁻¹ * (3 : ℝ) ^ m) * avgLpNorm 2 (triadicCube d m) f +
-                  ENNReal.ofReal (lam⁻¹ * (3 : ℝ) ^ ((1 + s) * m)) *
-                    holderSeminorm (triadicCube d m) s f))
-```
+## What is formalized
 
-The assumptions (A1)–(A4) of the paper are the definitions
-[`Stationarity`](IsotropicDrift/Frozen/Defs/Stationarity.lean),
-[`Ellipticity`](IsotropicDrift/Frozen/Defs/Ellipticity.lean),
-[`ScaleDecomposition`](IsotropicDrift/Frozen/Defs/ScaleDecomposition.lean) and
-[`SignedPermutationSymmetry`](IsotropicDrift/Frozen/Defs/SignedPermutationSymmetry.lean), and
-[`IsDriftLimit`](IsotropicDrift/Frozen/Defs/IsDriftLimit.lean) says that $\mathbf b$ is the limit of the
-$\mathbf b_m$. Every definition used in the statements of the main results is in
-[IsotropicDrift/Frozen/Defs](IsotropicDrift/Frozen/Defs), in the dependencies (the Sobolev spaces are those of EllipticRegularityLean) or in Mathlib.
+The whole proof is formalized, along the lines of the paper:
 
-## Relation to the paper
+- **The induction on scales** (Sections 3–5). The density is built one scale at a time, together with the family of
+  holes left by the regions where the drift was too strong.
+- **Analysis around the holes** (Sections 7–9): the geometry of the holes, solution operators and gradient estimates
+  in perforated domains, and the Harnack inequality.
+- **One step of the construction** (Sections 10–13): contraction of the coarse-grained matrices, the update of the
+  density, the effect of a change of density, and the repair of the traps.
+- **Probability** (Section 14): the probability of the good events, and the moments of the density.
+- **The conclusion** (Section 15): the minimal scales, Theorem B and the comparison which gives Theorem A.
 
-The formalization was carried out on an earlier version of the paper, with the same main theorems and
-the same proof. The included version was rewritten afterwards, and divides the proofs of Part II
-differently into lemmas. So the lemmas of Part II do not all have a formal counterpart of their own.
-Comments in the code cite the paper by section and by the LaTeX labels of its statements; the
-correspondence table gives the number of each label. Some comments cite a section or a label of an earlier
-version, which is not included here.
+The analysis and probability which the proof uses and Mathlib does not have are in
+[`IsotropicDrift/Foundations`](IsotropicDrift/Foundations). They include Newton and Riesz potentials, the Bogovskii and
+de Rham operators, Sobolev extension, good-λ and Harnack estimates, and the theory of coarse-grained matrices.
 
-[doc/deviations.md](doc/deviations.md) lists where the formal statements differ from the printed ones.
+The formalization was carried out on an earlier version of the paper, with the same main theorems and the same proof.
+The included version divides the proofs of Part II differently into lemmas, so these lemmas do not all have a formal
+counterpart of their own.
 
-## How long it took
+## Timeline
 
 ![Lines of Lean code over time](doc/loc-growth.svg)
 
-The graph shows the number of lines of Lean code in the library, without comments and blank lines, after each
-change, from 30 November to 1 December 2026 (times are UTC). The library grew to about 459,000 lines in 11
-hours, and only a few lines changed in the 10 hours after that. The jump in the first hour is about 54,000
-lines of background analysis which were carried over from an earlier project. The dependencies are not counted.
+Lines of Lean code, without comments, blank lines and dependencies, on 30 November and 1 December 2026 (UTC). The
+library grew to about 459,000 lines in 11 hours. The jump in the first hour is about 54,000 lines of background
+analysis carried over from an earlier project.
+
+## Verification
+
+Besides the build, three checks can be repeated:
+
+- **Sources.** `scripts/check-sources.py` checks that the code contains no `sorry`, no custom axiom and no option
+  which bypasses the kernel.
+- **Axioms.** `scripts/check-axioms.py` checks that each theorem of the table depends only on the three standard
+  axioms.
+- **Comparator.** [`Comparator`](Comparator) restates Theorem A, its explicit form and Theorem B, each in one file
+  (`Challenge.lean`) which imports only Mathlib and contains every definition it needs. Its one `sorry`, in place of
+  the proof, is intentional. `Solution.lean` proves the same statement from the library. Lean's comparator checks that
+  the two statements agree, and replays the proof in Lean's kernel and in two independent kernels (NanoDa and con-ron).
+
+Lean checks the proofs. That the formal statements express those of the paper was checked by AI agents who read both
+texts; it is not a machine check.
 
 ## Building
 
-The toolchain is `leanprover/lean4:v4.35.0-rc2`. The dependencies are pinned in
-[lakefile.lean](lakefile.lean) and [lake-manifest.json](lake-manifest.json):
-[Mathlib](https://github.com/leanprover-community/mathlib4),
-[CoarseGraining](https://github.com/scottnarmstrong/CoarseGraining) and
-[EllipticRegularityLean](https://github.com/scottnarmstrong/EllipticRegularityLean).
+Requirements: [elan](https://github.com/leanprover/elan). The toolchain `leanprover/lean4:v4.35.0-rc2` is selected by
+`lean-toolchain`. Mathlib, [CoarseGraining](https://github.com/scottnarmstrong/CoarseGraining) and
+[EllipticRegularityLean](https://github.com/scottnarmstrong/EllipticRegularityLean) are pinned in `lakefile.lean`.
 
 ```bash
-git clone https://github.com/scottnarmstrong/drift-lean
-cd drift-lean
-lake exe cache get   # compiled Mathlib
-lake build IsotropicDrift Comparator
-python3 scripts/check-sources.py   # no sorry, admit, axiom or heartbeat override
-python3 scripts/check-axioms.py    # axioms of the main results
+git clone https://github.com/scottnarmstrong/drift-lean && cd drift-lean
+lake exe cache get                    # Mathlib build artifacts
+lake build IsotropicDrift Comparator  # the library and the comparator files
 ```
 
-The library has about 3,600 files and 460,000 lines of code. With the dependencies already built, it compiled
-in less than an hour on a 20-core machine. Allow several hours on a laptop; a build can be interrupted and
-resumed.
-
-## Comparator challenges
-
-[Comparator](Comparator) restates each of the three main results in one self-contained file
-(`Challenge.lean`) which imports only Mathlib and ends with the theorem and one intentional `sorry`. The
-file `Solution.lean` proves the same theorem from the library. Lean's comparator checks that the two
-statements agree, with all the definitions they use, that the proof uses only the three standard axioms,
-and that Lean's kernel and the independent kernels of the toolchain accept it:
+Then the checks:
 
 ```bash
-./scripts/verify-comparator.sh       # all three, or one of: A, AEXP, B
+python3 scripts/check-sources.py
+python3 scripts/check-axioms.py
+scripts/verify-comparator.sh          # needs bubblewrap and about 10 GB of memory
 ```
 
-This needs [bubblewrap](https://github.com/containers/bubblewrap) and about 10 GB of memory. All three together
-took about 45 minutes on the same 20-core machine.
+On a 20-core machine, with the dependencies already built, the build takes less than an hour and the comparators take
+about 45 minutes. Allow several hours on a laptop.
 
-## Layout
+## Repository layout
 
-| Directory | Contents |
-|---|---|
-| [IsotropicDrift/Frozen](IsotropicDrift/Frozen) | statements of the main results and their definitions |
-| [IsotropicDrift/Provider](IsotropicDrift/Provider) | their proofs, assembled from the rest of the library |
-| [IsotropicDrift/Construction](IsotropicDrift/Construction) | definitions of the multiscale construction |
-| [IsotropicDrift/Proofs](IsotropicDrift/Proofs) | the propositions and lemmas of the paper |
-| [IsotropicDrift/Foundations](IsotropicDrift/Foundations) | analysis and probability not in Mathlib |
-| [Comparator](Comparator) | Mathlib-only restatements of the main results |
-| [doc](doc) | the paper, the correspondence table and the list of deviations |
+- [`IsotropicDrift/Frozen/`](IsotropicDrift/Frozen): the statements of the main theorems, and the definitions they use
+  (`Defs/`), one per file. They were fixed before the proofs were written.
+- [`IsotropicDrift/Provider/`](IsotropicDrift/Provider): the proofs of the main theorems, assembled from the results
+  below.
+- [`IsotropicDrift/Construction/`](IsotropicDrift/Construction): the definitions of the multiscale construction.
+- [`IsotropicDrift/Proofs/`](IsotropicDrift/Proofs): the propositions and lemmas of the paper.
+- [`IsotropicDrift/Foundations/`](IsotropicDrift/Foundations): the analysis and probability behind them.
+- [`Comparator/`](Comparator): the comparator challenges and their solutions.
+- [`doc/`](doc): the paper and the documentation.
 
-## Use of artificial intelligence
+## Authors and AI use
 
-The Lean code was written by AI agents (Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2 Sol, with some
-background files from an earlier project to which other models contributed). The correspondence table
-and the comparison of the formal statements with the paper were also made by AI agents: they are a
-reading of two texts and not a machine check. Section 1.6 of the paper describes the use of AI in the
-paper itself.
+The formalization is by the authors of the paper: **Scott Armstrong**, **Ahmed Bou-Rabee**, **Benjamin Fehrman**,
+**Tuomo Kuusi** and **Amélie Loher**. The Lean code was written by AI agents (Claude Opus 5.5, Claude Sonnet 5.5 and
+GPT-6.2 Sol); some background files come from an earlier project, to which other models contributed. Section 1.6 of the
+paper describes the use of AI in the paper itself, and [`formalization.yaml`](formalization.yaml) gives more details on
+the formalization.
+
+To cite this formalization, use [`CITATION.cff`](CITATION.cff).
 
 ## License
 
-The code is released under the [Apache License 2.0](LICENSE). Some files adapt code from
-[CoarseGraining](https://github.com/scottnarmstrong/CoarseGraining),
-[EllipticRegularityLean](https://github.com/scottnarmstrong/EllipticRegularityLean) and
-[SuperdiffusionCLT](https://github.com/scottnarmstrong/SuperdiffusionCLT), which have the same license.
-The paper, [doc/paper.pdf](doc/paper.pdf),
-is © its authors and is not covered by this license. To cite the formalization, see
-[CITATION.cff](CITATION.cff).
+The Lean development is licensed under the Apache License 2.0; see [`LICENSE`](LICENSE). Some files adapt code from
+CoarseGraining, EllipticRegularityLean and [SuperdiffusionCLT](https://github.com/scottnarmstrong/SuperdiffusionCLT),
+which have the same license. The [paper](doc/paper.pdf) is © its authors and is not covered by this license.
