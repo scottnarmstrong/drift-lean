@@ -123,9 +123,9 @@ version, which is not included here.
 ![Lines of Lean code over time](doc/loc-growth.svg)
 
 The graph shows the number of lines of Lean code in the library, without comments and blank lines, after each
-change (times are UTC). The library reached 459,243 lines in about 21 hours, on 30 November and 1 December
-2026. The jump in the first hour is about 54,000 lines of background analysis which were carried over from an
-earlier project. The dependencies are not counted.
+change, from 30 November to 1 December 2026 (times are UTC). The library grew to about 459,000 lines in 11
+hours, and only a few lines changed in the 10 hours after that. The jump in the first hour is about 54,000
+lines of background analysis which were carried over from an earlier project. The dependencies are not counted.
 
 ## Building
 
