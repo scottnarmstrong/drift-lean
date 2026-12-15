@@ -1,0 +1,105 @@
+name: Build and verify
+
+# Checks the sources, builds the library and the comparator files, and checks the axioms of the main
+# results. A first build from an empty cache can exceed the 6-hour limit of a hosted job. The build
+# artifacts are saved even when a run stops early, so a re-run continues from there.
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build, sources and axioms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          set -Eeuo pipefail
+          # Only remove preinstalled, unused SDKs on disposable hosted runners.
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo docker image prune --all --force > /dev/null || true
+          fi
+          df -h .
+          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
+          test "$available_kib" -ge 20971520
+
+      # A swap file turns an out-of-memory kill into a slow step. It goes on /mnt, which has its own disk;
+      # without room there it is skipped.
+      - name: Add swap
+        run: |
+          set -Eeuo pipefail
+          free_kib="$( (df -Pk /mnt 2>/dev/null || true) | awk 'NR==2 {print $4}')"
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${free_kib:-0}" -ge 20971520 ]]; then
+            sudo fallocate -l 16G /mnt/ci-swap
+            sudo chmod 600 /mnt/ci-swap
+            sudo mkswap /mnt/ci-swap
+            sudo swapon /mnt/ci-swap
+          fi
+          free -h
+
+      - name: Check the Lean sources
+        run: python3 scripts/check-sources.py
+
+      - name: Set up Lean and the Mathlib cache
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          build: false
+          use-mathlib-cache: true
+          use-github-cache: false
+
+      - name: Restore build artifacts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lake/build
+            .lake/packages/CoarseGraining/.lake/build
+            .lake/packages/elliptic_regularity/.lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Build
+        timeout-minutes: 310
+        run: |
+          set -o pipefail
+          lake build IsotropicDrift Comparator 2>&1 | tee build.log
+          # The only expected warning is the intentional sorry of each Challenge.
+          if grep -E '^warning: (\./)?(IsotropicDrift|Comparator)' build.log \
+               | grep -vE '^warning: (\./)?Comparator/(A|AEXP|B)/Challenge\.lean:[0-9]+:[0-9]+: declaration uses .sorry.$'; then
+            echo "The build reported an unexpected warning."
+            exit 1
+          fi
+
+      - name: Check the axioms of the main results
+        run: python3 scripts/check-axioms.py
+
+      - name: Save build artifacts
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lake/build
+            .lake/packages/CoarseGraining/.lake/build
+            .lake/packages/elliptic_regularity/.lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

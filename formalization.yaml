@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Quantitative homogenization of a diffusion in a small isotropic drift in dimensions larger than two"
+  description: >-
+    A Lean 4 / Mathlib formalization of S. Armstrong, A. Bou-Rabee, B. Fehrman,
+    T. Kuusi and A. Loher, "Quantitative homogenization of a diffusion in a
+    small isotropic drift in dimensions larger than two" (2026, included as
+    doc/paper.pdf). For the equation -div(a grad u) + b . grad u = f in R^d,
+    d >= 3, with a stationary random coefficient field a close to a multiple of
+    the identity and a small stationary random drift b, isotropic in law, with
+    possibly long-range dependence, it proves quantitative homogenization of the
+    Dirichlet problem above a random minimal scale with explicit tails
+    (Theorem A), and the description of the operator at each large scale as a
+    divergence-form operator plus a small remaining drift, after multiplication
+    by a density, with the convergence of the densities to an invariant density
+    (Theorem B).
+  authors:
+    - "Scott Armstrong"
+  responsible_maintainers:
+    - "Scott Armstrong"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.AP", "math.PR"]
+  msc2020: ["35B27", "60K37", "60J60", "35J15"]
+
+sources:
+  - title: "Quantitative homogenization of a diffusion in a small isotropic drift in dimensions larger than two"
+    authors:
+      - "Scott Armstrong"
+      - "Ahmed Bou-Rabee"
+      - "Benjamin Fehrman"
+      - "Tuomo Kuusi"
+      - "Amélie Loher"
+    type: "article"
+    location: "doc/paper.pdf (168 pp.): Theorems A, B, 3.2, 4.1, 4.7, 4.10, 8.11 and 11.4, and the propositions of Part I"
+    relationship: "formalizes"
+    note: >-
+      The formalization was carried out on an earlier version of the paper, with
+      the same main theorems and the same proof; the included version divides the
+      proofs of Part II differently into lemmas. doc/correspondence.md maps the
+      statements of the included version to the Lean declarations, and
+      doc/deviations.md lists the differences.
+    license: "© the authors, all rights reserved; included as doc/paper.pdf for reference, not covered by the Apache-2.0 license of the code"
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/scottnarmstrong/CoarseGraining"
+    relationship: "builds-on"
+    note: "Required at commit 310d1a6bab3ba2d398cdaffec32f3c9d4b5a24be. Supplies parts of the theory of coarse-grained matrices."
+  - id: "https://github.com/scottnarmstrong/EllipticRegularityLean"
+    relationship: "builds-on"
+    note: "Required at commit 1e29da02bcc6e3c2359a5b8e0559e76d02ec4002. Supplies the ambient space, the Sobolev spaces and regularity theory for elliptic equations in divergence form."
+
+status:
+  scope: >-
+    Complete for the main results. Theorem A, its form with the explicit
+    exponent and with sources in H^1, and Theorem B are proved for every
+    d >= 3, every alpha in (1, d/2] and every eta below a threshold which
+    depends only on d and alpha. Theorems 3.2, 4.1, 4.7, 4.10, 8.11 and 11.4 and
+    the propositions of Part I are also formal statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "IsotropicDrift.quantitative_dirichlet_homogenization"
+      file: "IsotropicDrift/Frozen/TheoremA.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/A/comparator.json"
+      literature_dependencies: []
+    - declaration: "IsotropicDrift.quantitative_dirichlet_homogenization_explicit"
+      file: "IsotropicDrift/Frozen/TheoremAExplicit.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/AEXP/comparator.json"
+      literature_dependencies: []
+    - declaration: "IsotropicDrift.operator_at_large_scales"
+      file: "IsotropicDrift/Frozen/TheoremB.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/B/comparator.json"
+      literature_dependencies: []
+    - declaration: "DriftChallenge.IsotropicDrift.quantitative_dirichlet_homogenization"
+      file: "Comparator/A/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/A/comparator.json"
+      literature_dependencies: []
+    - declaration: "DriftChallenge.IsotropicDrift.quantitative_dirichlet_homogenization_explicit"
+      file: "Comparator/AEXP/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/AEXP/comparator.json"
+      literature_dependencies: []
+    - declaration: "DriftChallenge.IsotropicDrift.operator_at_large_scales"
+      file: "Comparator/B/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/B/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "claude-opus-5-5"
+        - "claude-sonnet-5-5"
+        - "gpt-6.2-sol"
+      framework: "Claude Code and Codex, directed by Scott Armstrong."
+      tool_setup: >-
+        Lean 4.35.0-rc2 and Mathlib, with CoarseGraining and
+        EllipticRegularityLean. The Lean statements of the main results and
+        their definitions were fixed first, and kept fixed while the proofs were
+        developed.
+      cost:
+        spend_usd: "not separately tracked (subscription-based usage)"
+        hardware: "one shared Linux machine with 125 GB of memory"
+  notes: >-
+    The Lean code was written by the listed models; some background files come
+    from an earlier project to which other models contributed. Every proof is
+    checked by the Lean kernel. The paper was written by AI agents, as its
+    Section 1.6 states.
+
+fidelity:
+  divergences: >-
+    See doc/deviations.md. In the main results: the dimensional constants and
+    the base scale of Theorem B are asserted to exist in the ranges of Section 3
+    of the paper; the exponent tau of the explicit rate is built from a
+    contraction exponent which is asserted to exist; and the drift is any almost
+    sure limit of the series which defines it, whose existence and uniqueness
+    are proved separately.
+
+review:
+  status: "ai-reviewed"
+  notes: >-
+    Lean checks each proof against its formal statement. The statements of the
+    main results were compared with the paper clause by clause by AI agents who
+    had not written them. This is not external peer review.
+
+alignment:
+  namespace: "IsotropicDrift"
+  correspondence_table: "doc/correspondence.md"
+  statements:
+    - source: "Theorem A (quantitative homogenization of the Dirichlet problem)"
+      lean: "IsotropicDrift.quantitative_dirichlet_homogenization"
+      module: "IsotropicDrift.Frozen.TheoremA"
+      status: "proved"
+    - source: "The remarks after Theorem A: the exponent (1.9), and sources in H^1"
+      lean: "IsotropicDrift.quantitative_dirichlet_homogenization_explicit"
+      module: "IsotropicDrift.Frozen.TheoremAExplicit"
+      status: "proved"
+    - source: "Theorem B (the operator at large scales)"
+      lean: "IsotropicDrift.operator_at_large_scales"
+      module: "IsotropicDrift.Frozen.TheoremB"
+      status: "proved"
+
+acknowledgements: >-
+  Built on Lean 4 and Mathlib, and on the formalizations CoarseGraining and
+  EllipticRegularityLean.

@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Comparator.A.Challenge",
+  "solution_module": "Comparator.A.Solution",
+  "theorem_names": ["DriftChallenge.IsotropicDrift.quantitative_dirichlet_homogenization"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

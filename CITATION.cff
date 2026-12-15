@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below, together with the paper it formalizes."
+title: "drift-lean: a Lean 4 formalization of quantitative homogenization of a diffusion in a small isotropic drift"
+version: "1.0"
+date-released: 2026-12-15
+abstract: >-
+  A Lean 4 / Mathlib formalization of S. Armstrong, A. Bou-Rabee, B. Fehrman, T. Kuusi and
+  A. Loher, "Quantitative homogenization of a diffusion in a small isotropic drift in dimensions
+  larger than two". It proves quantitative homogenization of the Dirichlet problem for a diffusion
+  with a small random drift, isotropic in law, which need be neither divergence free nor a gradient
+  (Theorem A), and the description of the operator in divergence form at each large scale, with the
+  convergence of the densities to an invariant density (Theorem B). The proofs use only the standard
+  axioms.
+type: software
+authors:
+  - family-names: Armstrong
+    given-names: Scott
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - stochastic homogenization
+  - random drift
+  - coarse-graining
+license: Apache-2.0
+repository-code: "https://github.com/scottnarmstrong/drift-lean"
+references:
+  - type: article
+    title: "Quantitative homogenization of a diffusion in a small isotropic drift in dimensions larger than two"
+    authors:
+      - family-names: Armstrong
+        given-names: Scott
+      - family-names: Bou-Rabee
+        given-names: Ahmed
+      - family-names: Fehrman
+        given-names: Benjamin
+      - family-names: Kuusi
+        given-names: Tuomo
+      - family-names: Loher
+        given-names: Amélie
+    year: 2026
+    notes: "Included as doc/paper.pdf, for reference. The paper is © the authors and is not covered by the Apache-2.0 license of the code."

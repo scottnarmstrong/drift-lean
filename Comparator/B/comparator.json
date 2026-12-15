@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Comparator.B.Challenge",
+  "solution_module": "Comparator.B.Solution",
+  "theorem_names": ["DriftChallenge.IsotropicDrift.operator_at_large_scales"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

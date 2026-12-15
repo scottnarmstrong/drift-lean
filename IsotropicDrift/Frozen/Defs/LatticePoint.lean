@@ -1,0 +1,21 @@
+/-
+Copyright (c) 2026 Scott Armstrong. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Scott Armstrong
+-/
+module
+
+public import PDEFoundation.Ambient.Basic
+
+@[expose] public section
+
+namespace IsotropicDrift
+
+variable {d : ℕ}
+
+/-- The lattice point `z ∈ ℤ^d` as a point of `ℝ^d`. -/
+def latticePoint (z : Fin d → ℤ) : PDE.Vec d := fun i => (z i : ℝ)
+
+end IsotropicDrift
+
+end
