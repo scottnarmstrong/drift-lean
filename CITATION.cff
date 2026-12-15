@@ -15,6 +15,14 @@ type: software
 authors:
   - family-names: Armstrong
     given-names: Scott
+  - family-names: Bou-Rabee
+    given-names: Ahmed
+  - family-names: Fehrman
+    given-names: Benjamin
+  - family-names: Kuusi
+    given-names: Tuomo
+  - family-names: Loher
+    given-names: Amélie
 keywords:
   - Lean
   - mathlib

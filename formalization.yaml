@@ -18,6 +18,10 @@ project:
     (Theorem B).
   authors:
     - "Scott Armstrong"
+    - "Ahmed Bou-Rabee"
+    - "Benjamin Fehrman"
+    - "Tuomo Kuusi"
+    - "Amélie Loher"
   responsible_maintainers:
     - "Scott Armstrong"
   license: "Apache-2.0"
