@@ -118,6 +118,15 @@ version, which is not included here.
 
 [doc/deviations.md](doc/deviations.md) lists where the formal statements differ from the printed ones.
 
+## How long it took
+
+![Lines of Lean code over time](doc/loc-growth.svg)
+
+The graph shows the number of lines of Lean code in the library, without comments and blank lines, after each
+change (times are UTC). The library reached 459,243 lines in about 21 hours, on 30 November and 1 December
+2026. The jump in the first hour is about 54,000 lines of background analysis which were carried over from an
+earlier project. The dependencies are not counted.
+
 ## Building
 
 The toolchain is `leanprover/lean4:v4.35.0-rc2`. The dependencies are pinned in
