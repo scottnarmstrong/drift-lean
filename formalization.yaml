@@ -38,8 +38,9 @@ sources:
       - "Benjamin Fehrman"
       - "Tuomo Kuusi"
       - "Amélie Loher"
-    type: "article"
-    location: "doc/paper.pdf (168 pp.): Theorems A, B, 3.2, 4.1, 4.7, 4.10, 8.11 and 11.4, and the propositions of Part I"
+    id: "https://hexagonmath.org/2612.02474v1"
+    type: "paper"
+    location: "doc/paper.pdf (167 pp.): Theorems A, B, 3.2, 4.1, 4.7, 4.10, 8.11 and 11.4, and the propositions of Part I"
     relationship: "formalizes"
     note: >-
       The formalization was carried out on an earlier version of the paper, with

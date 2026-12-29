@@ -116,9 +116,12 @@ universe u
 
 namespace IsotropicDrift
 
-/-- **Theorem A** (quantitative Dirichlet homogenization): for `3 ≤ d` and `1 < α ≤ d / 2` the
-solutions of the heterogeneous Dirichlet problem are close, at all scales above a stationary random
-minimal scale with stretched-exponential tails, to those of the homogenized problem. -/
+/-- **Theorem A** (quantitative Dirichlet homogenization): for `3 ≤ d` and `1 < α ≤ d / 2`, the
+solution of the heterogeneous Dirichlet problem in the cube `□_m` is close to that of the
+homogenized problem with the same data, with relative error `C 3^{-γ m}`, for every `m` with `3^m`
+above a random minimal scale. Without a source the minimal scale is `Xbd`, which exceeds `R` with
+probability at most `C₀ exp(-c (log R)²)`. With a source it is `X`, which exceeds `R` with
+probability at most `C₀ R^{-10⁴ d}`. -/
 theorem quantitative_dirichlet_homogenization (d : ℕ) (hd : 3 ≤ d) (α : ℝ) (hα : 1 < α)
     (hαd : α ≤ d / 2) :
     ∃ η₀ c C₀ : ℝ, 0 < η₀ ∧ η₀ ≤ 1 ∧ 0 < c ∧
