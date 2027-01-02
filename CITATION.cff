@@ -47,4 +47,4 @@ references:
       - family-names: Loher
         given-names: Amélie
     year: 2026
-    notes: "Included as doc/paper.pdf, for reference. The paper is © the authors and is not covered by the Apache-2.0 license of the code."
+    notes: "Included as doc/paper.pdf. The paper is © the authors and is licensed under CC BY 4.0."

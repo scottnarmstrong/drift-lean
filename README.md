@@ -150,4 +150,5 @@ To cite this formalization, use [`CITATION.cff`](CITATION.cff).
 
 The Lean development is licensed under the Apache License 2.0; see [`LICENSE`](LICENSE). Some files adapt code from
 CoarseGraining, EllipticRegularityLean and [SuperdiffusionCLT](https://github.com/scottnarmstrong/SuperdiffusionCLT),
-which have the same license. The [paper](doc/paper.pdf) is © its authors and is not covered by this license.
+which have the same license. The [paper](doc/paper.pdf) is © its authors, who license it under the
+[Creative Commons Attribution 4.0 International License](doc/LICENSE-paper.txt) (CC BY 4.0).

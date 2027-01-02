@@ -48,7 +48,7 @@ sources:
       proofs of Part II differently into lemmas. doc/correspondence.md maps the
       statements of the included version to the Lean declarations, and
       doc/deviations.md lists the differences.
-    license: "© the authors, all rights reserved; included as doc/paper.pdf for reference, not covered by the Apache-2.0 license of the code"
+    license: "CC-BY-4.0"
     author_endorsement: "participated"
 
 related_formalizations:
@@ -58,6 +58,9 @@ related_formalizations:
   - id: "https://github.com/scottnarmstrong/EllipticRegularityLean"
     relationship: "builds-on"
     note: "Required at commit 1e29da02bcc6e3c2359a5b8e0559e76d02ec4002. Supplies the ambient space, the Sobolev spaces and regularity theory for elliptic equations in divergence form."
+  - id: "https://github.com/scottnarmstrong/SuperdiffusionCLT"
+    relationship: "builds-on"
+    note: "Not a dependency. Five files with background on Poincaré inequalities (IsotropicDrift/Foundations/Neumann/StarPoincare.lean and SegmentAveraging, SegmentEnergy, SegmentPoincare and WeakSegment in IsotropicDrift/Foundations/Poincare) adapt code from it; each names its source file."
 
 status:
   scope: >-
